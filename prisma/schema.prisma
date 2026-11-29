@@ -16,6 +16,7 @@ model User {
   targetCalorie Int       @default(2000)
   createdAt     DateTime  @default(now())
   mealLogs      MealLog[]
+  scanHistory   ScanHistory[]
 }
 
 model Food {
@@ -56,4 +57,24 @@ model MealItem {
   quantity  Int    @default(1)
   mealLog   MealLog @relation(fields: [mealLogId], references: [id], onDelete: Cascade)
   food      Food   @relation(fields: [foodId], references: [id], onDelete: Cascade)
+}
+
+/// Satu baris = satu kali scan (foto + semua item hasil scan).
+/// items: [{ name, estimatedCalorie, portion, quantity, protein, carbs, fat }]
+model ScanHistory {
+  id           String   @id @default(uuid())
+  userId       String
+  date         DateTime
+  mealType     String
+  imageUrl     String?  @db.Text
+  totalCalorie Int      @default(0)
+  itemCount    Int      @default(0)
+  protein      Float    @default(0)
+  carbs        Float    @default(0)
+  fat          Float    @default(0)
+  items        Json
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
 }

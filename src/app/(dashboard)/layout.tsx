@@ -7,11 +7,11 @@ import {
   Bell,
   CalendarDays,
   Home,
+  Images,
   Menu as MenuIcon,
   PawPrint,
   ScanLine,
   Settings,
-  UtensilsCrossed,
   X,
 } from "lucide-react"
 import { Mascot } from "@/components/Mascot"
@@ -21,7 +21,7 @@ const navItems = [
   { name: "Beranda", href: "/", icon: Home },
   { name: "Jadwal", href: "/meals", icon: CalendarDays },
   { name: "Scan", href: "/scan", icon: ScanLine, highlight: true },
-  { name: "Makanan", href: "/foods", icon: UtensilsCrossed },
+  { name: "Riwayat", href: "/history", icon: Images },
   { name: "Pengaturan", href: "/settings", icon: Settings },
 ]
 

@@ -93,7 +93,19 @@ export async function POST(req: Request) {
       }
 
       const created: { id: string; name: string; estimatedCalorie: number }[] = [];
+      const historyItems: {
+        name: string
+        estimatedCalorie: number
+        portion: string | null
+        quantity: number
+        protein: number
+        carbs: number
+        fat: number
+      }[] = [];
       let addedCalorie = 0;
+      let addedProtein = 0;
+      let addedCarbs = 0;
+      let addedFat = 0;
 
       for (const item of items) {
         const food = await tx.food.create({
@@ -112,11 +124,26 @@ export async function POST(req: Request) {
           data: { mealLogId: mealLog.id, foodId: food.id, quantity: item.quantity },
         });
 
+        const protein = item.protein ?? 0;
+        const carbs = item.carbs ?? 0;
+        const fat = item.fat ?? 0;
         addedCalorie += item.estimatedCalorie * item.quantity;
+        addedProtein += protein * item.quantity;
+        addedCarbs += carbs * item.quantity;
+        addedFat += fat * item.quantity;
         created.push({
           id: food.id,
           name: item.name,
           estimatedCalorie: item.estimatedCalorie,
+        });
+        historyItems.push({
+          name: item.name,
+          estimatedCalorie: item.estimatedCalorie,
+          portion: item.portion ?? null,
+          quantity: item.quantity,
+          protein,
+          carbs,
+          fat,
         });
       }
 
@@ -125,7 +152,23 @@ export async function POST(req: Request) {
         data: { totalCalorie: mealLog.totalCalorie + addedCalorie },
       });
 
-      return { created, addedCalorie };
+      // Catat satu baris riwayat scan (foto + snapshot item) untuk halaman Riwayat
+      const history = await tx.scanHistory.create({
+        data: {
+          userId: DEFAULT_USER_ID,
+          date: d,
+          mealType,
+          imageUrl: imagePath,
+          totalCalorie: addedCalorie,
+          itemCount: items.length,
+          protein: addedProtein,
+          carbs: addedCarbs,
+          fat: addedFat,
+          items: historyItems,
+        },
+      });
+
+      return { created, addedCalorie, historyId: history.id };
     });
 
     return Response.json(
@@ -133,6 +176,7 @@ export async function POST(req: Request) {
         items: result.created,
         totalCalorie: result.addedCalorie,
         imageUrl: imagePath,
+        historyId: result.historyId,
       },
       { status: 201 }
     );

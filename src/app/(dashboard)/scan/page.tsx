@@ -7,6 +7,7 @@ import {
   Camera,
   Check,
   Image as ImageIcon,
+  Images,
   Plus,
   Sparkles,
   Trash2,
@@ -223,11 +224,14 @@ function ScanContent() {
               {(savedSummary?.calorie ?? 0).toLocaleString("id-ID")}
               <span className="ml-1 text-sm font-medium text-ink-soft">kal total</span>
             </p>
-            <p className="text-sm text-ink-soft">Foto tersimpan di setiap item menu</p>
+            <p className="text-sm text-ink-soft">Foto & rincian item tersimpan di Riwayat</p>
           </div>
           <div className="mt-6 space-y-2">
             <Button onClick={resetAll} className="w-full py-3">
               <Camera className="h-4 w-4" /> Scan Lagi
+            </Button>
+            <Button variant="outline" onClick={() => router.push("/history")} className="w-full py-3">
+              <Images className="h-4 w-4" /> Lihat Riwayat
             </Button>
             <Button variant="outline" onClick={() => router.push("/meals")} className="w-full py-3">
               Lihat Jadwal
