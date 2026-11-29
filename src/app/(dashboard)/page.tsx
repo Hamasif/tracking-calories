@@ -9,6 +9,7 @@ import {
   Flame,
   Plus,
   Salad,
+  Sparkles,
   Utensils,
   Wheat,
 } from "lucide-react"
@@ -342,9 +343,20 @@ export default function HomePage() {
                 Muat di sisa {remaining.toLocaleString("id-ID")} kalori — klik tambah untuk mencatat
               </p>
             </div>
-            <Link href="/foods" className="text-sm font-semibold text-brand-700 hover:underline">
-              Semua menu
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/rekomendasi"
+                className="flex items-center gap-1.5 rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white shadow-glow transition-transform hover:scale-105"
+              >
+                <Sparkles className="h-4 w-4" /> Rekomendasi sehat
+              </Link>
+              <Link
+                href="/foods"
+                className="text-sm font-semibold text-brand-700 hover:underline"
+              >
+                Semua menu
+              </Link>
+            </div>
           </div>
 
           <div className="scroll-x flex gap-4 overflow-x-auto pb-2">

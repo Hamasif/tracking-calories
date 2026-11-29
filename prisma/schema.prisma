@@ -30,6 +30,12 @@ model Food {
   fat             Float    @default(0)
   createdAt       DateTime @default(now())
   mealItems       MealItem[]
+  /// Porsi wajar, mis. "1 piring" / "1 centong"
+  serving         String?
+  /// Label gizi: ["tinggi protein", "rendah kalori", "sehat", ...]
+  tags            String[] @default([])
+  /// Asal data: "seed" | "manual" | "ai"
+  source          String?  @default("seed")
 }
 
 model ReminderSetting {

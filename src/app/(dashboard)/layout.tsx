@@ -10,6 +10,7 @@ import {
   Images,
   Menu as MenuIcon,
   PawPrint,
+  Salad,
   ScanLine,
   Settings,
   X,
@@ -22,6 +23,7 @@ const navItems = [
   { name: "Jadwal", href: "/meals", icon: CalendarDays },
   { name: "Scan", href: "/scan", icon: ScanLine, highlight: true },
   { name: "Riwayat", href: "/history", icon: Images },
+  { name: "Rekomendasi", href: "/rekomendasi", icon: Salad },
   { name: "Pengaturan", href: "/settings", icon: Settings },
 ]
 
