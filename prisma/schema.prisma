@@ -54,6 +54,7 @@ model MealLog {
   user        User     @relation(fields: [userId], references: [id])
   items       MealItem[]
   totalCalorie Int      @default(0)
+  createdAt   DateTime @default(now())
 }
 
 model MealItem {

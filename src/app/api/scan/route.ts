@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { writeFile } from "fs/promises";
+import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { z } from "zod";
 import { put } from "@vercel/blob";
@@ -27,13 +27,18 @@ const ScanSchema = z.object({
 /**
  * Simpan foto sekali, dipakai oleh semua item dari scan ini.
  * - Produksi (Vercel): upload ke Vercel Blob (butuh BLOB_READ_WRITE_TOKEN)
- * - Dev lokal: tulis ke public/uploads (filesystem lokal masih writable)
+ * - Dev lokal: tulis ke public/uploads (folder dibuat otomatis bila belum ada)
+ * Melempar error kalau gagal supaya tidak hilang tanpa jejak.
  */
-async function saveImage(dataUrl: string): Promise<string | null> {
+async function saveImage(dataUrl: string): Promise<string> {
   const match = dataUrl.match(/^data:image\/(\w+);base64,(.+)$/);
-  if (!match) return null;
+  if (!match) throw new Error("Format foto tidak dikenali (bukan data URL base64)");
 
   const mime = match[1];
+  if (!["jpeg", "jpg", "png", "webp"].includes(mime)) {
+    throw new Error(`Format foto tidak didukung: ${mime}`);
+  }
+
   const buffer = Buffer.from(match[2], "base64");
   const ext = mime === "jpeg" ? "jpg" : mime;
   const fileName = `${crypto.randomUUID()}.${ext}`;
@@ -47,8 +52,11 @@ async function saveImage(dataUrl: string): Promise<string | null> {
     return blob.url;
   }
 
-  const filePath = path.join(process.cwd(), "public", "uploads", fileName);
+  const uploadDir = path.join(process.cwd(), "public", "uploads");
+  await mkdir(uploadDir, { recursive: true });
+  const filePath = path.join(uploadDir, fileName);
   await writeFile(filePath, buffer);
+  console.log(`[api/scan] foto disimpan: ${fileName} (${buffer.length} bytes)`);
   return `/uploads/${fileName}`;
 }
 
@@ -66,12 +74,16 @@ export async function POST(req: Request) {
   const { items, image, date, mealType } = parsed.data;
 
   let imagePath: string | null = null;
+  let imageWarning: string | null = null;
   if (image) {
     try {
       imagePath = await saveImage(image);
     } catch (err) {
       console.error("[api/scan] gagal simpan foto:", err);
-      // Foto gagal disimpan tidak boleh membatalkan pencatatan makanan
+      // Foto gagal disimpan tidak membatalkan pencatatan makanan,
+      // tapi harus diberitahukan ke pengguna supaya tidak hilang tanpa jejak.
+      imageWarning =
+        "Foto gagal disimpan — item tetap tercatat tanpa foto. Coba ulangi dengan foto lain.";
     }
   }
 
@@ -176,6 +188,7 @@ export async function POST(req: Request) {
         items: result.created,
         totalCalorie: result.addedCalorie,
         imageUrl: imagePath,
+        imageWarning,
         historyId: result.historyId,
       },
       { status: 201 }

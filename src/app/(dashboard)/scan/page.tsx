@@ -186,6 +186,7 @@ function ScanContent() {
       })
       if (!res.ok) throw new Error("Gagal menyimpan")
       const data = await res.json()
+      if (data.imageWarning) alert(data.imageWarning)
       setSavedSummary({
         count: data.items?.length ?? validItems.length,
         calorie: data.totalCalorie ?? totals.calorie,
