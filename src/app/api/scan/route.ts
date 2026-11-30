@@ -25,29 +25,45 @@ const ScanSchema = z.object({
 });
 
 /**
+ * Alias mime yang sering dilaporkan browser/HP → ekstensi file.
+ * Tanpa ini, foto valid berformat "image/pjpeg" atau "image/x-png" akan
+ * tertolak padahal isinya gambar JPEG/PNG biasa.
+ */
+const MIME_TO_EXT: Record<string, string> = {
+  jpeg: "jpg",
+  jpg: "jpg",
+  pjpeg: "jpg",
+  "x-jpeg": "jpg",
+  png: "png",
+  "x-png": "png",
+  apng: "png",
+  webp: "webp",
+  gif: "gif",
+};
+
+/**
  * Simpan foto sekali, dipakai oleh semua item dari scan ini.
  * - Produksi (Vercel): upload ke Vercel Blob (butuh BLOB_READ_WRITE_TOKEN)
  * - Dev lokal: tulis ke public/uploads (folder dibuat otomatis bila belum ada)
  * Melempar error kalau gagal supaya tidak hilang tanpa jejak.
  */
 async function saveImage(dataUrl: string): Promise<string> {
-  const match = dataUrl.match(/^data:image\/(\w+);base64,(.+)$/);
+  const match = dataUrl.match(/^data:image\/([^;]+);base64,(.+)$/);
   if (!match) throw new Error("Format foto tidak dikenali (bukan data URL base64)");
 
-  const mime = match[1];
-  if (!["jpeg", "jpg", "png", "webp"].includes(mime)) {
-    throw new Error(`Format foto tidak didukung: ${mime}`);
+  const ext = MIME_TO_EXT[match[1].trim().toLowerCase()];
+  if (!ext) {
+    throw new Error(`Format foto tidak didukung: ${match[1]}`);
   }
 
   const buffer = Buffer.from(match[2], "base64");
-  const ext = mime === "jpeg" ? "jpg" : mime;
   const fileName = `${crypto.randomUUID()}.${ext}`;
 
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const blob = await put(fileName, buffer, {
       access: "public",
       addRandomSuffix: true,
-      contentType: `image/${mime}`,
+      contentType: `image/${ext === "jpg" ? "jpeg" : ext}`,
     });
     return blob.url;
   }

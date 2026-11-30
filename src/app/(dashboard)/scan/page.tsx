@@ -100,9 +100,18 @@ function ScanContent() {
     const file = e.target.files?.[0]
     e.target.value = ""
     if (!file) return
-    const compressed = await fileToCompressedDataUrl(file)
-    setImageSrc(compressed)
-    setAiMessage(null)
+    try {
+      const compressed = await fileToCompressedDataUrl(file)
+      setImageSrc(compressed)
+      setAiMessage(null)
+    } catch (err) {
+      setImageSrc(null)
+      setAiMessage(
+        err instanceof Error
+          ? err.message
+          : "Foto tidak bisa diproses. Coba pilih foto lain."
+      )
+    }
   }
 
   async function handleAnalyze() {
